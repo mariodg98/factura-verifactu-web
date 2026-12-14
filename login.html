@@ -23,8 +23,10 @@
             --success-soft: #f0fdf4;
         }
         * { box-sizing: border-box; }
-        body {
+        html, body {
             margin: 0;
+            max-width: 100%;
+            overflow-x: hidden;
             background: var(--bg);
             color: var(--text);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -32,6 +34,11 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+        }
+        @media (max-width: 520px) {
+            .top-bar { padding: 12px 14px; flex-wrap: wrap; gap: 8px; }
+            .auth-card { padding: 20px 16px; }
+            .auth-tab { font-size: 11.5px; padding: 8px 4px; }
         }
         .top-bar {
             background: #ffffff;
@@ -297,6 +304,9 @@
             </div>
 
             <button type="submit" class="btn-submit" id="btnLogSubmit">Entrar a mi Panel &rarr;</button>
+            <div style="text-align:center; margin-top:12px;">
+                <button type="button" onclick="handleForgotPassword()" style="background:none; border:none; color:var(--brand); font-size:12.5px; font-weight:600; cursor:pointer; text-decoration:underline;">¿Olvidaste tu contraseña? Enviar enlace de recuperación</button>
+            </div>
         </form>
     </div>
 </div>
@@ -495,6 +505,14 @@ async function handleRegister(e) {
         } catch(err) {}
     }
 
+    var MASTER_EMAILS = ['mariodg98@hotmail.com', 'kodeksistemas@gmail.com', 'contacto@factura-verifactu.es'];
+    if (MASTER_EMAILS.indexOf(email) !== -1) {
+        userSession.is_master = true;
+        userSession.plan = 'multi';
+        userSession.sub_status = 'active_annual';
+        plan = 'multi';
+    }
+
     // Guardar sesión y configurar la empresa inicial con los datos reales del usuario registrado
     localStorage.setItem('vf_user_session', JSON.stringify(userSession));
     localStorage.setItem('vf_cloud_plan_type', plan);
@@ -507,12 +525,38 @@ async function handleRegister(e) {
         address: 'Dirección Fiscal Pendiente de Completar',
         city: 'España',
         iban: 'ES00 0000 0000 0000 0000 0000',
-        nifLocked: true
+        nifLocked: MASTER_EMAILS.indexOf(email) === -1
     }];
     localStorage.setItem('vf_cloud_companies', JSON.stringify(initialComp));
     localStorage.setItem('vf_cloud_active_comp', 'comp_1');
 
     window.location.href = 'app.html';
+}
+
+async function handleForgotPassword() {
+    var email = (document.getElementById('logEmail').value || '').trim().toLowerCase();
+    var box = document.getElementById('authErrorBox');
+    if (!email || email.indexOf('@') === -1) {
+        box.style.display = 'block';
+        box.style.background = '#fef2f2';
+        box.style.color = '#b91c1c';
+        box.innerText = 'Escribe primero tu correo electrónico arriba y vuelve a pulsar en recuperar contraseña.';
+        return;
+    }
+    if (supabaseClient) {
+        var r = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/login.html?mode=login' });
+        box.style.display = 'block';
+        if (r.error) {
+            box.style.background = '#fef2f2';
+            box.style.color = '#b91c1c';
+            box.innerText = 'Error al enviar recuperación: ' + r.error.message;
+        } else {
+            box.style.background = '#f0fdf4';
+            box.style.color = '#15803d';
+            box.style.borderColor = '#bbf7d0';
+            box.innerText = 'Te hemos enviado un enlace de recuperación a ' + email + '. Revisa tu bandeja de entrada o spam.';
+        }
+    }
 }
 
 async function handleLogin(e) {
@@ -523,6 +567,7 @@ async function handleLogin(e) {
     var affCodeDetected = '';
     var subStatus = 'trial_15d';
     var trialEndStr = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString();
+    var MASTER_EMAILS = ['mariodg98@hotmail.com', 'kodeksistemas@gmail.com', 'contacto@factura-verifactu.es'];
 
     if (supabaseClient) {
         try {
@@ -552,17 +597,23 @@ async function handleLogin(e) {
         } catch(err) {}
     }
 
+    var isMaster = MASTER_EMAILS.indexOf(email) !== -1;
     var existingRaw = localStorage.getItem('vf_user_session');
     var sess = existingRaw ? JSON.parse(existingRaw) : {};
     sess.email = email;
-    sess.role = roleDetected;
-    sess.sub_status = subStatus;
+    sess.role = isMaster ? 'master' : roleDetected;
+    sess.is_master = isMaster;
+    sess.sub_status = isMaster ? 'active_annual' : subStatus;
     sess.trial_end = trialEndStr;
+    if (isMaster) {
+        sess.plan = 'multi';
+        localStorage.setItem('vf_cloud_plan_type', 'multi');
+    }
     if (affCodeDetected) sess.my_affiliate_code = affCodeDetected;
     sess.logged_at = new Date().toISOString();
     localStorage.setItem('vf_user_session', JSON.stringify(sess));
 
-    if (roleDetected === 'affiliate') {
+    if (roleDetected === 'affiliate' && !isMaster) {
         window.location.href = 'afiliados.html';
     } else {
         window.location.href = 'app.html';
