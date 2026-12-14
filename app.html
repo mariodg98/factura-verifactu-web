@@ -1694,7 +1694,20 @@
     }
 })();
 
+var MASTER_ADMIN_EMAILS = ['mariodg98@hotmail.com', 'kodeksistemas@gmail.com', 'contacto@factura-verifactu.es'];
+
+function isMasterAccount() {
+    try {
+        var raw = localStorage.getItem('vf_user_session');
+        if (!raw) return false;
+        var sess = JSON.parse(raw);
+        var em = (sess.email || '').trim().toLowerCase();
+        return Boolean(sess.is_master || MASTER_ADMIN_EMAILS.indexOf(em) !== -1);
+    } catch(e) { return false; }
+}
+
 function isPaidAccount() {
+    if (isMasterAccount()) return true;
     try {
         var raw = localStorage.getItem('vf_user_session');
         if (!raw) return false;
@@ -1704,6 +1717,7 @@ function isPaidAccount() {
 }
 
 function isTrialExpired() {
+    if (isMasterAccount()) return false;
     try {
         var raw = localStorage.getItem('vf_user_session');
         if (!raw) return false;
@@ -1916,7 +1930,17 @@ function refreshTrialSessionBanner() {
         var sess = JSON.parse(raw);
         if (sess.email) {
             var badge = document.getElementById('userEmailBadge');
-            if (badge) badge.innerText = sess.email;
+            if (badge) badge.innerText = isMasterAccount() ? ('[CUENTA MAESTRA] ' + sess.email) : sess.email;
+        }
+        if (isMasterAccount()) {
+            var banner = document.getElementById('topPlanBanner');
+            if (banner) {
+                banner.style.background = 'var(--success-soft)';
+                banner.style.borderColor = 'var(--success-border)';
+                banner.style.color = 'var(--success)';
+                banner.innerHTML = '<strong>Cuenta Maestra VIP (Multi-NIF Ilimitado Activo · Sin caducidad)</strong> · <a href="admin.html" style="color:var(--brand); font-weight:700; text-decoration:underline; margin-left:6px;">Abrir Panel Admin (Afiliados) &rarr;</a>';
+            }
+            return;
         }
         if (sess.trial_end) {
             var remMs = new Date(sess.trial_end).getTime() - Date.now();
@@ -1968,6 +1992,7 @@ function syncTaxInput(selectId, inputId, recalcFn) {
 }
 
 function getPlanType() {
+    if (isMasterAccount()) return 'multi';
     var urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('plan') === 'multi') {
         localStorage.setItem('vf_cloud_plan_type', 'multi');
