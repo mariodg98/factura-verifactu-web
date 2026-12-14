@@ -74,15 +74,35 @@
             --success-soft: #f0fdf4;
         }
         * { box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        html { scroll-behavior: smooth; max-width: 100%; overflow-x: hidden; }
         body {
             margin: 0;
+            max-width: 100%;
+            overflow-x: hidden;
             background: var(--bg);
             color: var(--text-main);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             font-size: 15.5px;
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
+        }
+        img, svg, iframe, video { max-width: 100%; }
+        .hero-grid > *, .features-grid > *, .pricing-grid > *, .partner-box > *, .trust-strip-grid > * { min-width: 0; }
+        .trust-strip-grid {
+            max-width: 900px;
+            margin: 24px auto 0;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 16px 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            font-size: 12.5px;
+            color: var(--text-body);
+        }
+        @media (max-width: 760px) {
+            .trust-strip-grid { grid-template-columns: 1fr; padding: 14px 16px; }
         }
 
         /* Franja Superior Oferta 1 de Enero */
@@ -298,6 +318,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 10px;
             font-size: 12px;
             color: var(--text-muted);
         }
@@ -341,6 +363,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 10px;
             padding: 10px 12px;
             border: 1px solid var(--border);
             border-radius: 7px;
@@ -960,7 +984,7 @@
         </div>
 
         <!-- Franja de Garantías y Seguridad bajo Precios (Fase 0) -->
-        <div style="max-width:900px; margin:24px auto 0; background:var(--bg-subtle); border:1px solid var(--border-strong); border-radius:10px; padding:16px 20px; display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; font-size:12.5px; color:var(--text-body);">
+        <div class="trust-strip-grid">
             <div style="display:flex; align-items:flex-start; gap:10px;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e40af" stroke-width="2.1" style="flex-shrink:0; margin-top:2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <div><strong style="display:block; color:var(--text-main);">Alojamiento Seguro en la UE</strong>Infraestructura conforme a RGPD / ISO 27001 y pagos PCI-DSS vía Stripe.</div>
