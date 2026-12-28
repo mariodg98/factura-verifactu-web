@@ -594,11 +594,11 @@ function renderDiagnosis(score, sourceLabel, checks, profile) {
     var ctaDesc = document.getElementById('ctaDesc');
     var ctaBtn = document.getElementById('ctaBtn');
     if (profile === 'despacho') {
-        ctaTitle.innerText = 'Recomendación: Plan Despacho Multi-NIF (99 €/año oferta pre-1 Enero)';
+        ctaTitle.innerText = 'Recomendación: Plan Despacho Multi-NIF (99 €/año oferta hasta el 1 de Abril)';
         ctaDesc.innerText = 'Gestiona NIFs, comunidades o sociedades ilimitadas con certificados y series independientes. Pruébalo 15 días gratis sin tarjeta.';
         ctaBtn.href = 'login.html?plan=multi';
     } else {
-        ctaTitle.innerText = 'Solución inmediata: Plan Autónomo / PYME (39 €/año oferta pre-1 Enero)';
+        ctaTitle.innerText = 'Solución inmediata: Plan Autónomo / PYME (39 €/año oferta hasta el 1 de Abril)';
         ctaDesc.innerText = 'Emite tu primera factura legal con QR oficial AEAT, huella SHA-256 y tu propio logotipo en menos de 2 minutos. 15 días gratis sin tarjeta.';
         ctaBtn.href = 'login.html?plan=single';
     }
