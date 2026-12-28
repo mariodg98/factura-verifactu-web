@@ -879,7 +879,7 @@
         <!-- BARRA SUPERIOR -->
         <div class="topbar">
             <div class="trial-banner" id="topPlanBanner">
-                <span id="trialCountdownText">Prueba gratuita de 15 días activa · <strong>Oferta Pre-1 de Enero: Plan Anual desde 39 €/año</strong></span>
+                <span id="trialCountdownText">Prueba gratuita de 15 días activa · <strong>Oferta 2027 hasta el 1 de Abril: Plan Anual desde 39 €/año</strong></span>
                 <a href="activar.html?plan=39" style="color:var(--brand); font-weight:700; text-decoration:underline; margin-left:6px;">Activar suscripción</a>
             </div>
             <div class="topbar-right">
@@ -938,7 +938,7 @@
                                 <span id="obDot1" style="width:20px; height:20px; border-radius:50%; background:var(--brand-soft); color:var(--brand); font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px;">1</span>
                                 <div>
                                     <div style="font-size:12.5px; font-weight:700; color:var(--text-primary);">Introduce tu NIF y Nombre Fiscal</div>
-                                    <div style="font-size:11.5px; color:var(--text-muted);">Configura tu titular y la serie automática F2026.</div>
+                                    <div style="font-size:11.5px; color:var(--text-muted);">Configura tu titular y la serie automática F2027.</div>
                                 </div>
                             </div>
                             <div style="display:flex; flex-direction:column; gap:6px;">
@@ -1083,7 +1083,7 @@
                         </div>
                         <div>
                             <label>Serie:</label>
-                            <input type="text" id="fSerie" value="F2026" oninput="refreshNextCorrelative()">
+                            <input type="text" id="fSerie" value="F2027" oninput="refreshNextCorrelative()">
                         </div>
                         <div>
                             <label>Número Correlativo:</label>
@@ -1100,7 +1100,7 @@
                         <div class="grid-2">
                             <div>
                                 <label style="color:#92400e;">Nº de Factura Original que se rectifica (Obligatorio AEAT):</label>
-                                <input type="text" id="fRectOrigin" placeholder="Ej: F2026-0001">
+                                <input type="text" id="fRectOrigin" placeholder="Ej: F2027-0001">
                             </div>
                             <div>
                                 <label style="color:#92400e;">Motivo de la rectificación:</label>
@@ -1418,7 +1418,7 @@
                             </p>
                             <div style="font-size:12px; color:var(--text-muted); border-top:1px solid var(--border); padding-top:10px;">
                                 <div><strong>Endpoint SOAP AEAT:</strong> <code>www1.agenciatributaria.gob.es/wlpl/TIKE-CONT/SistemaFacturacion</code></div>
-                                <div><strong>Declaración Responsable SIF:</strong> <code>KODEK-VERIFACTU-CL-2026-v2.4</code></div>
+                                <div><strong>Declaración Responsable SIF:</strong> <code>KODEK-VERIFACTU-CL-2027-v2.5</code></div>
                             </div>
                         </div>
                     </div>
@@ -1440,7 +1440,7 @@
                         <div>
                             <h2 class="card-title" style="color:var(--brand);">Tu Suscripción y Límites de NIF</h2>
                             <p class="card-sub" style="margin:0; color:var(--text-secondary);">
-                                En el <strong>Plan Autónomo (39 €/año oferta pre-1 Enero)</strong> el titular fiscal queda fijado en <strong>1 único NIF emisor</strong>. Si gestionas varias empresas o comunidades de propietarios, puedes pasar al <strong>Plan Despacho Multi-NIF (99 €/año)</strong> en cualquier momento.
+                                En el <strong>Plan Autónomo (39 €/año oferta hasta el 1 de Abril)</strong> el titular fiscal queda fijado en <strong>1 único NIF emisor</strong>. Si gestionas varias empresas o comunidades de propietarios, puedes pasar al <strong>Plan Despacho Multi-NIF (99 €/año)</strong> en cualquier momento.
                             </p>
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1609,7 +1609,7 @@
             <strong>¿Eres Administrador de Fincas, Gestoría o tienes varias sociedades?</strong><br>
             Con el <strong>Plan Despacho Multi-NIF</strong> puedes dar de alta tantos NIFs, comunidades de propietarios o clientes autónomos como necesites, manteniendo series y cadenas SHA-256 independientes.
             <div style="margin-top:8px; font-weight:700; color:var(--success);">
-                Oferta de Lanzamiento antes del 1 de Enero: 99 €/año (en lugar de 149 €/año)
+                Oferta de Lanzamiento 2027 (hasta el 1 de Abril): 99 €/año (en lugar de 149 €/año)
             </div>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
@@ -1647,7 +1647,7 @@
             Todas tus facturas emitidas y tu histórico siguen guardados de forma segura, pero para emitir nuevas facturas VeriFactu o remitir registros a la AEAT necesitas activar tu suscripción.
         </p>
         <div style="background:var(--brand-soft); border:1px solid var(--brand-border); border-radius:8px; padding:14px; margin-bottom:18px; font-size:13px;">
-            <strong>Oferta de Lanzamiento antes del 1 de Enero:</strong><br>
+            <strong>Oferta de Lanzamiento 2027 (hasta el 1 de Abril):</strong><br>
             • Plan Autónomo (1 NIF): <strong>39 €/año</strong> (o 4,90 €/mes)<br>
             • Plan Despacho Multi-NIF: <strong>99 €/año</strong> (o 12,90 €/mes)
         </div>
@@ -1947,7 +1947,7 @@ function refreshTrialSessionBanner() {
             var remDays = Math.max(0, Math.ceil(remMs / (1000 * 60 * 60 * 24)));
             var el = document.getElementById('trialCountdownText');
             if (el) {
-                el.innerHTML = 'Prueba gratuita activa: <strong>te quedan ' + remDays + ' días</strong> · Oferta Pre-1 de Enero: Plan Anual desde 39 €/año';
+                el.innerHTML = 'Prueba gratuita activa: <strong>te quedan ' + remDays + ' días</strong> · Oferta 2027 hasta el 1 de Abril: Plan Anual desde 39 €/año';
             }
         }
     } catch(e) {}
@@ -2132,13 +2132,13 @@ function getCompanyInvoices() {
     // Factura inicial de demostración
     var comp = getActiveCompany();
     var h0 = '0000000000000000000000000000000000000000000000000000000000000000';
-    var h1 = sha256Real(comp.nif + '|F2026-0001|2026-11-05|477.00|94.50|' + h0);
+    var h1 = sha256Real(comp.nif + '|F2027-0001|2026-11-05|477.00|94.50|' + h0);
     var seed = [{
         id: 'inv_1',
         type: 'F1',
-        serie: 'F2026',
+        serie: 'F2027',
         correlativo: 1,
-        numero: 'F2026-0001',
+        numero: 'F2027-0001',
         fecha: '2026-11-05',
         emisor: comp,
         cliente: {
@@ -2240,16 +2240,16 @@ function onInvoiceTypeChange() {
     var rBox = document.getElementById('rectificativaBox');
     if (t === 'R1') {
         rBox.style.display = 'block';
-        document.getElementById('fSerie').value = 'R2026';
+        document.getElementById('fSerie').value = 'R2027';
     } else {
         rBox.style.display = 'none';
-        document.getElementById('fSerie').value = 'F2026';
+        document.getElementById('fSerie').value = 'F2027';
     }
     refreshNextCorrelative();
 }
 
 function refreshNextCorrelative() {
-    var serie = document.getElementById('fSerie').value.trim() || 'F2026';
+    var serie = document.getElementById('fSerie').value.trim() || 'F2027';
     var invs = getCompanyInvoices().filter(function(x){ return x.serie === serie; });
     var nextN = invs.length + 1;
     document.getElementById('fNum').value = serie + '-' + String(nextN).padStart(4, '0');
@@ -2341,7 +2341,7 @@ function emitVeriFactuInvoice() {
     }
     var comp = getActiveCompany();
     var type = document.getElementById('fType').value;
-    var serie = document.getElementById('fSerie').value.trim() || 'F2026';
+    var serie = document.getElementById('fSerie').value.trim() || 'F2027';
     var num = document.getElementById('fNum').value.trim();
     var fecha = document.getElementById('fDate').value;
     var cliName = document.getElementById('fCliName').value.trim();
@@ -2790,7 +2790,7 @@ function openInvoiceModal(invId) {
     CURRENT_MODAL_INV = inv;
 
     // URL oficial exacta de cotejo QR según Anexo Orden HAC/1177/2024 de la AEAT (fecha en formato DD-MM-AAAA)
-    var fParts = (inv.fecha || '2026-11-19').split('-');
+    var fParts = (inv.fecha || '2027-01-02').split('-');
     var fechaAeat = fParts.length === 3 ? (fParts[2] + '-' + fParts[1] + '-' + fParts[0]) : inv.fecha;
     var qrUrl = 'https://prewww2.aeat.es/wlpl/TIKE-CONT/ValidarQR?nif=' + encodeURIComponent(inv.emisor.nif) + '&numserie=' + encodeURIComponent(inv.numero) + '&fecha=' + encodeURIComponent(fechaAeat) + '&importe=' + inv.total.toFixed(2);
     var qrSvg = generateQrSvg(qrUrl);
@@ -3153,7 +3153,7 @@ function saveQuickOnboardingNif() {
     }
     localStorage.setItem('vf_cloud_companies', JSON.stringify(list));
     var fSerieEl = document.getElementById('fSerie');
-    if (fSerieEl) fSerieEl.value = 'F2026';
+    if (fSerieEl) fSerieEl.value = 'F2027';
     refreshPlanUI();
     loadSettingsFields();
     renderAllTables();
