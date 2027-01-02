@@ -2132,14 +2132,14 @@ function getCompanyInvoices() {
     // Factura inicial de demostración
     var comp = getActiveCompany();
     var h0 = '0000000000000000000000000000000000000000000000000000000000000000';
-    var h1 = sha256Real(comp.nif + '|F2027-0001|2026-11-05|477.00|94.50|' + h0);
+    var h1 = sha256Real(comp.nif + '|F2027-0001|2027-01-02|477.00|94.50|' + h0);
     var seed = [{
         id: 'inv_1',
         type: 'F1',
         serie: 'F2027',
         correlativo: 1,
         numero: 'F2027-0001',
-        fecha: '2026-11-05',
+        fecha: '2027-01-02',
         emisor: comp,
         cliente: {
             name: 'Comunidad de Propietarios Paseo Castellana 110',
@@ -2174,8 +2174,8 @@ function getCompanyQuotes() {
         if (raw) return JSON.parse(raw);
     } catch(e) {}
     var seed = [{
-        id: 'P2026-01',
-        fecha: '2026-11-15',
+        id: 'P2027-01',
+        fecha: '2027-01-02',
         cliName: 'Comunidad de Propietarios C/ Serrano 88',
         cliNif: 'H28991122',
         concept: 'Auditoría de cuentas anuales y puesta al día fiscal de la comunidad',
@@ -2197,7 +2197,7 @@ function getCompanyExpenses() {
         if (raw) return JSON.parse(raw);
     } catch(e) {}
     var seed = [{
-        fecha: '2026-11-10',
+        fecha: '2027-01-02',
         vendor: 'Iberdrola Clientes S.A.U.',
         file: 'Factura_Luz_Despacho.pdf',
         base: 110.00,
@@ -2481,7 +2481,7 @@ function createQuote() {
         return;
     }
     var list = getCompanyQuotes();
-    var nextId = 'P2026-' + String(list.length + 1).padStart(2, '0');
+    var nextId = 'P2027-' + String(list.length + 1).padStart(2, '0');
     var summaryConcept = QUOTE_LINES.length === 1
         ? QUOTE_LINES[0].desc
         : QUOTE_LINES[0].desc + ' (+ ' + (QUOTE_LINES.length - 1) + ' partida/s más)';

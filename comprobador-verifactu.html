@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Comprobador Gratuito de Facturas VeriFactu (RD 1007/2023) | Factura-VeriFactu.es</title>
-    <meta name="description" content="Comprueba gratis en 10 segundos si tus facturas PDF cumplen con el Real Decreto 1007/2023 (VeriFactu AEAT): código QR tributario, huella SHA-256 y riesgo de sanción.">
+    <meta name="description" content="Comprueba gratis en 10 segundos si tus facturas PDF cumplen con el Real Decreto 1007/2023 (VeriFactu AEAT): código QR tributario, huella SHA-256 y preparación para el plazo del 6 de octubre de 2028.">
+    <link rel="canonical" href="https://factura-verifactu.es/comprobador-verifactu.html">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -417,7 +418,7 @@
                     Adapta tu facturación al RD 1007/2023 en menos de 2 minutos
                 </strong>
                 <span style="font-size:13.5px; color:var(--text-body);" id="ctaDesc">
-                    Prueba Factura-VeriFactu.es 15 días gratis sin tarjeta de crédito. Oferta pre-1 de Enero desde 39 €/año.
+                    Prueba Factura-VeriFactu.es 15 días gratis sin tarjeta de crédito. Oferta 2027 hasta el 1 de Abril desde 39 €/año.
                 </span>
             </div>
             <a href="login.html" id="ctaBtn" class="btn btn-primary" style="white-space:nowrap;">Empezar 15 días gratis &rarr;</a>
@@ -577,7 +578,7 @@ function renderDiagnosis(score, sourceLabel, checks, profile) {
         banner.innerHTML = '<strong>Resultado (' + sourceLabel + '): Cumplimiento parcial — Revisa los puntos pendientes.</strong><br><span style="font-size:13.5px;">Falta al menos uno de los elementos obligatorios de la Orden HAC/1177/2024. Revisa el desglose inferior para evitar incidencias ante la AEAT.</span>';
     } else {
         banner.className = 'res-banner res-danger';
-        banner.innerHTML = '<strong>Resultado (' + sourceLabel + '): NO CUMPLE el Reglamento VeriFactu (RD 1007/2023).</strong><br><span style="font-size:13.5px;">No se han detectado los requisitos obligatorios de la AEAT (QR tributario + huella SHA-256 encadenada). Seguir facturando así conlleva riesgo de sanción de hasta 50.000 € (Art. 201 bis LGT).</span>';
+        banner.innerHTML = '<strong>Resultado (' + sourceLabel + '): TODAVÍA NO CUMPLE VeriFactu (RD 1007/2023).</strong><br><span style="font-size:13.5px;">No se han detectado el QR tributario ni la huella SHA-256 encadenada exigidos por la Orden HAC/1177/2024. Tienes margen hasta el <strong>6 de octubre de 2028</strong> (RDL 43/2026) antes de que sea sancionable (hasta 50.000 €, Art. 201 bis LGT).</span>';
     }
 
     var html = '';
