@@ -1050,8 +1050,8 @@
             <section id="sec_facturas" style="display:none;">
                 <div class="page-header">
                     <div>
-                        <h1 class="page-title">Facturación Oficial VeriFactu y FacturaE 3.2.2</h1>
-                        <p class="page-subtitle">Emite facturas ordinarias o rectificativas encadenadas, envíalas por WhatsApp o Email y remítelas a la AEAT.</p>
+                        <h1 class="page-title">Facturación Oficial VeriFactu y Factura Electrónica B2B (Crea y Crece)</h1>
+                        <p class="page-subtitle">Emite facturas encadenadas (RD 1007/2023), descárgalas en Facturae 3.2.2 o UBL 2.1 (RD 238/2026) y controla vencimientos y cobros.</p>
                     </div>
                 </div>
 
@@ -1132,10 +1132,14 @@
                         </div>
                     </div>
 
-                    <div class="grid-2" style="margin-bottom:16px;">
+                    <div class="grid-3" style="margin-bottom:16px;">
                         <div>
                             <label>Dirección Fiscal del Cliente:</label>
                             <input type="text" id="fCliAddress" value="Calle de Goya 42, 28001 Madrid">
+                        </div>
+                        <div>
+                            <label>Fecha de Vencimiento (Ley Crea y Crece):</label>
+                            <input type="date" id="fDueDate" title="Fecha límite de pago B2B (RD 238/2026)">
                         </div>
                         <div class="grid-2">
                             <div>
@@ -1197,12 +1201,13 @@
                             <thead>
                                 <tr>
                                     <th>Número / Tipo</th>
-                                    <th>Fecha</th>
+                                    <th>Fecha / Venc.</th>
                                     <th>Cliente</th>
                                     <th>Base</th>
                                     <th>IVA / IRPF</th>
                                     <th>Total</th>
                                     <th>Huella SHA-256 / Estado AEAT</th>
+                                    <th>Estado Cobro B2B (Crea y Crece)</th>
                                     <th>Acciones</th>
                                 </tr>
                             </thead>
@@ -1313,15 +1318,31 @@
             <section id="sec_gastos" style="display:none;">
                 <div class="page-header">
                     <div>
-                        <h1 class="page-title">Gastos y Facturas Recibidas (IVA Deducible)</h1>
-                        <p class="page-subtitle">Haz una foto a tus tickets o sube las facturas de tus proveedores para descontar automáticamente el IVA soportado en tu Modelo 303 trimestral.</p>
+                        <h1 class="page-title">Gastos y Facturas Electrónicas Recibidas (IVA + Crea y Crece)</h1>
+                        <p class="page-subtitle">Importa facturas electrónicas B2B en XML (Facturae / UBL), sube tickets de gasto y controla estados de aceptación y pago (RD 238/2026).</p>
                     </div>
                 </div>
 
+                <!-- IMPORTADOR AUTOMÁTICO DE FACTURAS ELECTRÓNICAS XML (LEY CREA Y CRECE) -->
+                <div class="card" style="background:var(--brand-soft); border-color:var(--brand-border);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+                        <div style="flex:1; min-width:240px;">
+                            <div style="font-size:11px; font-weight:700; color:var(--brand); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px;">LEY CREA Y CRECE (RD 238/2026 · ORDEN HAC/1028/2026)</div>
+                            <h2 class="card-title" style="margin-bottom:4px;">Importar Factura Electrónica Recibida (.XML Facturae / UBL 2.1)</h2>
+                            <p style="margin:0; font-size:13px; color:var(--text-secondary);">Sube el archivo <code>.xml</code> que te envíe un proveedor: la plataforma extrae automáticamente razón social, NIF, fecha, vencimiento, base e IVA y la registra en tu libro de gastos lista para gestionar su estado de pago.</p>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:6px; min-width:230px;">
+                            <label style="font-size:12px; font-weight:700; color:var(--brand); margin:0;">Seleccionar factura electrónica (.xml):</label>
+                            <input type="file" id="expXmlImport" accept=".xml,text/xml,application/xml" onchange="importElectronicInvoiceXML(this)" style="background:#ffffff;">
+                        </div>
+                    </div>
+                    <div id="xmlImportFeedback" style="display:none; margin-top:12px; padding:10px 12px; border-radius:6px; font-size:12.5px; font-weight:600;"></div>
+                </div>
+
                 <div class="card">
-                    <h2 class="card-title">Registrar Nuevo Gasto o Subir Foto de Ticket (Móvil / PC)</h2>
-                    <p class="card-sub">Si estás en el móvil, al pulsar en "Adjuntar Foto / PDF del Ticket" puedes abrir directamente la cámara para fotografiar la factura.</p>
-                    <div class="grid-4" style="margin-bottom:14px;">
+                    <h2 class="card-title">Registrar Gasto Manual o Subir Foto de Ticket (Móvil / PC)</h2>
+                    <p class="card-sub">Si estás en el móvil, al pulsar en "Foto o PDF del Ticket" puedes abrir directamente la cámara para fotografiar la factura.</p>
+                    <div class="grid-4" style="margin-bottom:12px;">
                         <div>
                             <label>Foto o PDF del Ticket / Factura:</label>
                             <input type="file" id="expFile" accept="image/*,.pdf" capture="environment" onchange="onExpenseFileSelected(this)">
@@ -1330,6 +1351,16 @@
                             <label>Proveedor / Comercio:</label>
                             <input type="text" id="expVendor" placeholder="Ej: Iberdrola, Amazon, Gasolinera..." value="Suministros y Licencias Profesionales S.L.">
                         </div>
+                        <div>
+                            <label>NIF / CIF Proveedor (Opcional):</label>
+                            <input type="text" id="expVendorNif" placeholder="Ej: B12345678">
+                        </div>
+                        <div>
+                            <label>Fecha de Vencimiento Pago:</label>
+                            <input type="date" id="expDueDate">
+                        </div>
+                    </div>
+                    <div class="grid-3" style="margin-bottom:14px;">
                         <div>
                             <label>Base Imponible Gasto (€):</label>
                             <input type="number" id="expBase" value="120.00" step="5">
@@ -1343,22 +1374,30 @@
                                 <option value="0">0% — Sin IVA / Suplido</option>
                             </select>
                         </div>
+                        <div style="display:flex; align-items:flex-end;">
+                            <button type="button" class="btn btn-primary" style="width:100%;" onclick="addExpenseRecord()">Registrar Gasto Deducible</button>
+                        </div>
                     </div>
-                    <button type="button" class="btn btn-primary" onclick="addExpenseRecord()">Registrar Gasto Deducible</button>
                 </div>
 
                 <div class="card">
-                    <h2 class="card-title">Libro de Gastos y Facturas Recibidas</h2>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                        <div>
+                            <h2 class="card-title">Libro de Gastos y Facturas Recibidas</h2>
+                            <p class="card-sub" style="margin:0;">Controla el estado comercial y la fecha efectiva de pago (plazo máximo de comunicación de 4 días hábiles según RD 238/2026 una vez activa la obligación el 6 de octubre de 2028).</p>
+                        </div>
+                    </div>
                     <div class="table-wrap">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Fecha</th>
+                                    <th>Fecha / Venc.</th>
                                     <th>Proveedor</th>
-                                    <th>Justificante</th>
+                                    <th>Justificante / Formato</th>
                                     <th>Base Gasto</th>
                                     <th>IVA Deducible (Mod. 303)</th>
                                     <th>Total</th>
+                                    <th>Estado Pago B2B (Crea y Crece)</th>
                                 </tr>
                             </thead>
                             <tbody id="expensesTableBody"></tbody>
@@ -1630,7 +1669,8 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button type="button" class="btn btn-whatsapp" onclick="shareCurrentInvoiceWhatsApp()">Enviar por WhatsApp al Cliente</button>
                 <button type="button" class="btn btn-outline" onclick="shareCurrentInvoiceEmail()">Enviar por Email</button>
-                <button type="button" class="btn btn-outline" onclick="downloadCurrentInvoiceXML()">Descargar XML FacturaE</button>
+                <button type="button" class="btn btn-outline" onclick="downloadCurrentInvoiceXML()">XML Facturae 3.2.2</button>
+                <button type="button" class="btn btn-outline" onclick="downloadCurrentInvoiceUBL()">XML UBL 2.1 (EN 16931)</button>
                 <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Guardar PDF A4</button>
                 <button type="button" class="btn btn-outline" onclick="closeInvoiceModal()">Cerrar</button>
             </div>
@@ -2140,6 +2180,9 @@ function getCompanyInvoices() {
         correlativo: 1,
         numero: 'F2027-0001',
         fecha: '2027-01-02',
+        dueDate: '2027-02-01',
+        b2b_status: 'PENDIENTE',
+        paidDate: '',
         emisor: comp,
         cliente: {
             name: 'Comunidad de Propietarios Paseo Castellana 110',
@@ -2198,8 +2241,13 @@ function getCompanyExpenses() {
     } catch(e) {}
     var seed = [{
         fecha: '2027-01-02',
+        dueDate: '2027-02-01',
         vendor: 'Iberdrola Clientes S.A.U.',
+        supplierNif: 'A95758389',
         file: 'Factura_Luz_Despacho.pdf',
+        sourceFormat: 'PDF / Ticket',
+        b2b_status: 'PAGADA',
+        paidDate: '2027-01-02',
         base: 110.00,
         ivaPct: 21,
         iva: 23.10,
@@ -2344,6 +2392,8 @@ function emitVeriFactuInvoice() {
     var serie = document.getElementById('fSerie').value.trim() || 'F2027';
     var num = document.getElementById('fNum').value.trim();
     var fecha = document.getElementById('fDate').value;
+    var dueDateEl = document.getElementById('fDueDate');
+    var dueDate = (dueDateEl && dueDateEl.value) ? dueDateEl.value : addDaysToIso(fecha, 30);
     var cliName = document.getElementById('fCliName').value.trim();
     var cliNif = document.getElementById('fCliNif').value.trim().toUpperCase();
 
@@ -2368,6 +2418,9 @@ function emitVeriFactuInvoice() {
         correlativo: invs.filter(function(x){ return x.serie === serie; }).length + 1,
         numero: num,
         fecha: fecha,
+        dueDate: dueDate,
+        b2b_status: 'PENDIENTE',
+        paidDate: '',
         emisor: JSON.parse(JSON.stringify(comp)),
         cliente: {
             name: cliName,
@@ -2535,7 +2588,194 @@ function convertQuoteToInvoice(quoteIdx) {
     emitVeriFactuInvoice();
 }
 
-// ================= GASTOS Y CÁLCULO DE IVA DEDUCIBLE =================
+// ================= GASTOS, IMPORTADOR XML (CREA Y CRECE) Y ESTADOS B2B =================
+function addDaysToIso(isoStr, days) {
+    var d = isoStr ? new Date(isoStr + 'T12:00:00') : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    d.setDate(d.getDate() + (days || 0));
+    return d.toISOString().split('T')[0];
+}
+
+function updateInvoiceB2BStatus(invId, newStatus) {
+    var invs = getCompanyInvoices();
+    var hoy = new Date().toISOString().split('T')[0];
+    for (var i = 0; i < invs.length; i++) {
+        if (invs[i].id === invId) {
+            invs[i].b2b_status = newStatus;
+            if (newStatus === 'COBRADA') {
+                invs[i].paidDate = invs[i].paidDate || hoy;
+            } else {
+                invs[i].paidDate = '';
+            }
+            break;
+        }
+    }
+    saveCompanyInvoices(invs);
+    renderAllTables();
+}
+
+function updateExpenseB2BStatus(expIdx, newStatus) {
+    var list = getCompanyExpenses();
+    if (expIdx < 0 || expIdx >= list.length) return;
+    var hoy = new Date().toISOString().split('T')[0];
+    list[expIdx].b2b_status = newStatus;
+    if (newStatus === 'PAGADA') {
+        list[expIdx].paidDate = list[expIdx].paidDate || hoy;
+    } else {
+        list[expIdx].paidDate = '';
+    }
+    saveCompanyExpenses(list);
+    renderAllTables();
+}
+
+function xmlGetTextByLocalName(root, localName) {
+    if (!root) return '';
+    var all = root.getElementsByTagName('*');
+    for (var i = 0; i < all.length; i++) {
+        var ln = all[i].localName || all[i].nodeName.split(':').pop();
+        if (ln === localName) {
+            var txt = (all[i].textContent || '').trim();
+            if (txt) return txt;
+        }
+    }
+    return '';
+}
+
+function xmlGetFirstNodeByLocalName(root, localName) {
+    if (!root) return null;
+    var all = root.getElementsByTagName('*');
+    for (var i = 0; i < all.length; i++) {
+        var ln = all[i].localName || all[i].nodeName.split(':').pop();
+        if (ln === localName) return all[i];
+    }
+    return null;
+}
+
+function parseElectronicInvoiceXmlString(xmlText, fileName) {
+    var parser = new DOMParser();
+    var doc = parser.parseFromString(xmlText, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length > 0) {
+        return { ok: false, error: 'El archivo seleccionado no es un XML válido.' };
+    }
+
+    var rootName = (doc.documentElement && (doc.documentElement.localName || doc.documentElement.nodeName.split(':').pop())) || '';
+    var hoy = new Date().toISOString().split('T')[0];
+
+    // 1. Detectar formato español Facturae (3.2 / 3.2.1 / 3.2.2)
+    if (rootName.toLowerCase() === 'facturae' || xmlGetFirstNodeByLocalName(doc, 'SellerParty')) {
+        var seller = xmlGetFirstNodeByLocalName(doc, 'SellerParty') || doc;
+        var vendor = xmlGetTextByLocalName(seller, 'CorporateName') ||
+            ((xmlGetTextByLocalName(seller, 'Name') + ' ' + xmlGetTextByLocalName(seller, 'FirstSurname')).trim()) ||
+            'Proveedor Facturae';
+        var nif = xmlGetTextByLocalName(seller, 'TaxIdentificationNumber') || '';
+        var invNum = xmlGetTextByLocalName(doc, 'InvoiceNumber') || '';
+        var serie = xmlGetTextByLocalName(doc, 'InvoiceSeriesCode') || '';
+        var fullNum = (serie && invNum && invNum.indexOf(serie) !== 0) ? (serie + '-' + invNum) : (invNum || fileName);
+        var fecha = xmlGetTextByLocalName(doc, 'IssueDate') || hoy;
+        var dueDate = xmlGetTextByLocalName(doc, 'InstallmentDueDate') || addDaysToIso(fecha, 30);
+        var base = parseFloat(xmlGetTextByLocalName(doc, 'TotalGrossAmountBeforeTaxes') || xmlGetTextByLocalName(doc, 'TotalGrossAmount') || '0') || 0;
+        var iva = parseFloat(xmlGetTextByLocalName(doc, 'TotalTaxOutputs') || '0') || 0;
+        var total = parseFloat(xmlGetTextByLocalName(doc, 'InvoiceTotal') || xmlGetTextByLocalName(doc, 'TotalExecutableAmount') || '0') || (base + iva);
+        if (base <= 0 && total > 0) base = Math.max(0, total - iva);
+        var ivaPct = base > 0 ? Math.round((iva / base) * 100) : 0;
+
+        return {
+            ok: true,
+            record: {
+                fecha: fecha.substring(0, 10),
+                dueDate: dueDate.substring(0, 10),
+                vendor: vendor,
+                supplierNif: nif,
+                invoiceNum: fullNum,
+                file: fileName || 'Facturae.xml',
+                sourceFormat: 'Facturae XML',
+                b2b_status: 'RECIBIDA',
+                paidDate: '',
+                base: base,
+                ivaPct: ivaPct,
+                iva: iva,
+                total: total
+            }
+        };
+    }
+
+    // 2. Detectar formato europeo UBL 2.1 (EN 16931 / Invoice o CreditNote)
+    if (rootName === 'Invoice' || rootName === 'CreditNote' || xmlGetFirstNodeByLocalName(doc, 'AccountingSupplierParty')) {
+        var sup = xmlGetFirstNodeByLocalName(doc, 'AccountingSupplierParty') || doc;
+        var vendorUbl = xmlGetTextByLocalName(sup, 'RegistrationName') || xmlGetTextByLocalName(sup, 'Name') || 'Proveedor UBL';
+        var nifUbl = xmlGetTextByLocalName(sup, 'CompanyID') || xmlGetTextByLocalName(sup, 'ID') || '';
+        var invNumUbl = xmlGetTextByLocalName(doc, 'ID') || fileName;
+        var fechaUbl = xmlGetTextByLocalName(doc, 'IssueDate') || hoy;
+        var dueUbl = xmlGetTextByLocalName(doc, 'DueDate') || addDaysToIso(fechaUbl, 30);
+        var monetary = xmlGetFirstNodeByLocalName(doc, 'LegalMonetaryTotal') || doc;
+        var baseUbl = parseFloat(xmlGetTextByLocalName(monetary, 'TaxExclusiveAmount') || xmlGetTextByLocalName(monetary, 'LineExtensionAmount') || '0') || 0;
+        var ivaUbl = parseFloat(xmlGetTextByLocalName(doc, 'TaxAmount') || '0') || 0;
+        var totalUbl = parseFloat(xmlGetTextByLocalName(monetary, 'PayableAmount') || xmlGetTextByLocalName(monetary, 'TaxInclusiveAmount') || '0') || (baseUbl + ivaUbl);
+        if (baseUbl <= 0 && totalUbl > 0) baseUbl = Math.max(0, totalUbl - ivaUbl);
+        var ivaPctUbl = baseUbl > 0 ? Math.round((ivaUbl / baseUbl) * 100) : 0;
+
+        return {
+            ok: true,
+            record: {
+                fecha: fechaUbl.substring(0, 10),
+                dueDate: dueUbl.substring(0, 10),
+                vendor: vendorUbl,
+                supplierNif: nifUbl,
+                invoiceNum: invNumUbl,
+                file: fileName || 'Factura_UBL.xml',
+                sourceFormat: 'UBL 2.1 XML',
+                b2b_status: 'RECIBIDA',
+                paidDate: '',
+                base: baseUbl,
+                ivaPct: ivaPctUbl,
+                iva: ivaUbl,
+                total: totalUbl
+            }
+        };
+    }
+
+    return { ok: false, error: 'Formato XML no reconocido. Sube un fichero oficial Facturae (3.2.x) o UBL 2.1 (EN 16931).' };
+}
+
+function importElectronicInvoiceXML(input) {
+    if (!input.files || !input.files[0]) return;
+    var file = input.files[0];
+    var fb = document.getElementById('xmlImportFeedback');
+    var reader = new FileReader();
+    reader.onload = function(ev) {
+        var parsed = parseElectronicInvoiceXmlString(ev.target.result || '', file.name);
+        if (!parsed.ok) {
+            if (fb) {
+                fb.style.display = 'block';
+                fb.style.background = '#fef2f2';
+                fb.style.border = '1px solid #fecaca';
+                fb.style.color = '#991b1b';
+                fb.innerText = parsed.error;
+            } else {
+                alert(parsed.error);
+            }
+            input.value = '';
+            return;
+        }
+        var rec = parsed.record;
+        var list = getCompanyExpenses();
+        list.push(rec);
+        saveCompanyExpenses(list);
+        renderAllTables();
+        if (fb) {
+            fb.style.display = 'block';
+            fb.style.background = '#f0fdf4';
+            fb.style.border = '1px solid #bbf7d0';
+            fb.style.color = '#15803d';
+            fb.innerText = 'Factura electrónica importada (' + rec.sourceFormat + '): ' + rec.vendor +
+                (rec.supplierNif ? ' (' + rec.supplierNif + ')' : '') +
+                ' · Base ' + rec.base.toFixed(2) + ' € + IVA ' + rec.iva.toFixed(2) + ' € = ' + rec.total.toFixed(2) + ' € · Vence: ' + rec.dueDate;
+        }
+        input.value = '';
+    };
+    reader.readAsText(file, 'UTF-8');
+}
+
 var LAST_EXPENSE_FILENAME = 'Ticket_Proveedor.pdf';
 function onExpenseFileSelected(input) {
     if (input.files && input.files[0]) {
@@ -2545,6 +2785,11 @@ function onExpenseFileSelected(input) {
 
 function addExpenseRecord() {
     var vendor = document.getElementById('expVendor').value.trim() || 'Proveedor';
+    var vendorNifEl = document.getElementById('expVendorNif');
+    var supplierNif = vendorNifEl ? vendorNifEl.value.trim().toUpperCase() : '';
+    var hoy = new Date().toISOString().split('T')[0];
+    var dueEl = document.getElementById('expDueDate');
+    var dueDate = (dueEl && dueEl.value) ? dueEl.value : addDaysToIso(hoy, 30);
     var base = parseFloat(document.getElementById('expBase').value) || 0;
     var ivaPct = parseFloat(document.getElementById('expIvaPct').value) || 0;
     var iva = base * (ivaPct / 100);
@@ -2552,9 +2797,14 @@ function addExpenseRecord() {
 
     var list = getCompanyExpenses();
     list.push({
-        fecha: new Date().toISOString().split('T')[0],
+        fecha: hoy,
+        dueDate: dueDate,
         vendor: vendor,
+        supplierNif: supplierNif,
         file: LAST_EXPENSE_FILENAME,
+        sourceFormat: 'PDF / Ticket',
+        b2b_status: 'RECIBIDA',
+        paidDate: '',
         base: base,
         ivaPct: ivaPct,
         iva: iva,
@@ -2698,6 +2948,7 @@ function renderAllTables() {
     document.getElementById('kpiIrpfFoot').innerText = 'Retenciones IRPF adelantadas: ' + vIrpf.toFixed(2) + ' €';
 
     // 2. Tabla Resumen Dashboard y Tabla Completa de Facturas
+    var hoyIso = new Date().toISOString().split('T')[0];
     var dashRows = '';
     var fullRows = '';
     for (var k = invs.length - 1; k >= 0; k--) {
@@ -2706,6 +2957,18 @@ function renderAllTables() {
             ? '<span class="badge badge-aeat-ok">Aceptada AEAT · ' + f.aeat_csv + '</span>'
             : '<span class="badge badge-aeat-local">Sellada SHA-256 + QR AEAT</span>';
         var typeBadge = f.type === 'R1' ? ' <span class="badge badge-rect">Rectificativa R1</span>' : '';
+        var b2bSt = f.b2b_status || 'PENDIENTE';
+        var dueStr = f.dueDate || addDaysToIso(f.fecha, 30);
+        var isOverdue = (b2bSt !== 'COBRADA' && b2bSt !== 'RECHAZADA' && dueStr < hoyIso);
+        var dueHtml = '<br><small style="color:' + (isOverdue ? '#b91c1c; font-weight:700;' : 'var(--text-muted);') + '">Vence: ' + dueStr + (isOverdue ? ' (Vencida)' : '') + '</small>';
+        var b2bSelectHtml =
+            '<select onchange="updateInvoiceB2BStatus(\'' + f.id + '\', this.value)" style="font-size:11.5px; padding:4px 7px; font-weight:600; min-width:130px;">' +
+                '<option value="PENDIENTE"' + (b2bSt === 'PENDIENTE' ? ' selected' : '') + '>Pendiente cobro</option>' +
+                '<option value="ACEPTADA"' + (b2bSt === 'ACEPTADA' ? ' selected' : '') + '>Aceptada B2B</option>' +
+                '<option value="COBRADA"' + (b2bSt === 'COBRADA' ? ' selected' : '') + '>Cobrada</option>' +
+                '<option value="RECHAZADA"' + (b2bSt === 'RECHAZADA' ? ' selected' : '') + '>Rechazada</option>' +
+            '</select>' +
+            (b2bSt === 'COBRADA' && f.paidDate ? '<div style="font-size:10.5px; color:var(--success); margin-top:3px; font-weight:600;">Cobrada: ' + f.paidDate + '</div>' : '');
 
         dashRows += '<tr>' +
             '<td><strong>' + f.numero + '</strong>' + typeBadge + '</td>' +
@@ -2714,20 +2977,21 @@ function renderAllTables() {
             '<td><strong>' + f.total.toFixed(2) + ' €</strong></td>' +
             '<td>' + stBadge + '</td>' +
             '<td>' +
-                '<button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="openInvoiceModal(\'' + f.id + '\')">Ver PDF / Enviar WhatsApp</button>' +
+                '<button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="openInvoiceModal(\'' + f.id + '\')">Ver PDF / XML / WhatsApp</button>' +
             '</td>' +
         '</tr>';
 
         fullRows += '<tr>' +
             '<td><strong>' + f.numero + '</strong>' + typeBadge + '</td>' +
-            '<td>' + f.fecha + '</td>' +
+            '<td>' + f.fecha + dueHtml + '</td>' +
             '<td>' + f.cliente.name + '<br><small style="color:var(--text-muted);">' + f.cliente.nif + '</small></td>' +
             '<td>' + f.base.toFixed(2) + ' €</td>' +
             '<td>IVA: ' + f.iva.toFixed(2) + ' €<br><small style="color:var(--text-muted);">IRPF: -' + f.irpf.toFixed(2) + ' €</small></td>' +
             '<td><strong>' + f.total.toFixed(2) + ' €</strong></td>' +
             '<td>' + stBadge + '<br><code style="font-size:11px; color:var(--text-muted);">' + f.current_hash.substring(0, 16) + '...</code></td>' +
+            '<td>' + b2bSelectHtml + '</td>' +
             '<td style="display:flex; gap:6px; flex-wrap:wrap;">' +
-                '<button class="btn btn-outline" style="padding:5px 9px; font-size:11.5px;" onclick="openInvoiceModal(\'' + f.id + '\')">PDF / WhatsApp</button>' +
+                '<button class="btn btn-outline" style="padding:5px 9px; font-size:11.5px;" onclick="openInvoiceModal(\'' + f.id + '\')">PDF / XML</button>' +
                 (f.type !== 'R1' ? '<button class="btn btn-outline" style="padding:5px 9px; font-size:11.5px;" onclick="createRectificativaFrom(\'' + f.id + '\')">Rectificar (R1)</button>' : '') +
             '</td>' +
         '</tr>';
@@ -2759,17 +3023,32 @@ function renderAllTables() {
     }
     document.getElementById('quotesTableBody').innerHTML = qRows;
 
-    // 4. Tabla de Gastos
+    // 4. Tabla de Gastos y Facturas Electrónicas Recibidas (Crea y Crece)
     var eRows = '';
     for (var eIdx = exps.length - 1; eIdx >= 0; eIdx--) {
         var ex = exps[eIdx];
+        var exStatus = ex.b2b_status || 'RECIBIDA';
+        var exDue = ex.dueDate || addDaysToIso(ex.fecha, 30);
+        var exFmt = ex.sourceFormat || 'PDF / Ticket';
+        var fmtClass = (exFmt.indexOf('XML') !== -1) ? 'badge-aeat-ok' : 'badge-aeat-local';
+        var exStatusSelect =
+            '<select onchange="updateExpenseB2BStatus(' + eIdx + ', this.value)" style="font-size:11.5px; padding:4px 7px; font-weight:600; min-width:130px;">' +
+                '<option value="RECIBIDA"' + (exStatus === 'RECIBIDA' ? ' selected' : '') + '>Recibida (pendiente)</option>' +
+                '<option value="ACEPTADA"' + (exStatus === 'ACEPTADA' ? ' selected' : '') + '>Aceptada B2B</option>' +
+                '<option value="PAGADA"' + (exStatus === 'PAGADA' ? ' selected' : '') + '>Pagada</option>' +
+                '<option value="RECHAZADA"' + (exStatus === 'RECHAZADA' ? ' selected' : '') + '>Rechazada</option>' +
+            '</select>' +
+            (exStatus === 'PAGADA' && ex.paidDate
+                ? '<div style="font-size:10.5px; color:var(--success); margin-top:3px; font-weight:600;">Pago: ' + ex.paidDate + ' · Plazo reporte 4 días hábiles</div>'
+                : '');
         eRows += '<tr>' +
-            '<td>' + ex.fecha + '</td>' +
-            '<td><strong>' + ex.vendor + '</strong></td>' +
-            '<td><span class="badge badge-aeat-local">' + ex.file + '</span></td>' +
+            '<td>' + ex.fecha + '<br><small style="color:var(--text-muted);">Vence: ' + exDue + '</small></td>' +
+            '<td><strong>' + ex.vendor + '</strong>' + (ex.supplierNif ? '<br><small style="color:var(--text-muted);">' + ex.supplierNif + '</small>' : '') + '</td>' +
+            '<td><span class="badge ' + fmtClass + '">' + exFmt + '</span><br><small style="color:var(--text-muted);">' + ex.file + '</small></td>' +
             '<td>' + ex.base.toFixed(2) + ' €</td>' +
             '<td style="color:var(--success); font-weight:700;">-' + ex.iva.toFixed(2) + ' € (' + ex.ivaPct + '%)</td>' +
             '<td><strong>' + ex.total.toFixed(2) + ' €</strong></td>' +
+            '<td>' + exStatusSelect + '</td>' +
         '</tr>';
     }
     document.getElementById('expensesTableBody').innerHTML = eRows;
@@ -2829,6 +3108,7 @@ function openInvoiceModal(invId) {
             '</div>' +
             '<div style="text-align:right; font-size:12.5px;">' +
                 '<div><strong>Fecha de Expedición:</strong> ' + inv.fecha + '</div>' +
+                '<div><strong>Fecha de Vencimiento:</strong> ' + (inv.dueDate || addDaysToIso(inv.fecha, 30)) + '</div>' +
                 '<div style="color:#15803d; font-weight:700;">VERI*FACTU · CSV: ' + inv.aeat_csv + '</div>' +
             '</div>' +
         '</div>' +
@@ -2869,7 +3149,7 @@ function openInvoiceModal(invId) {
         '<div style="display:flex; gap:14px; align-items:center; background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:6px;">' +
             '<div>' + qrSvg + '</div>' +
             '<div style="font-size:11px; color:#334155; line-height:1.45;">' +
-                '<strong style="color:#0f172a;">Factura verificable en la sede electrónica de la AEAT / VERI*FACTU (RD 1007/2023 y Orden HAC/1177/2024)</strong><br>' +
+                '<strong style="color:#0f172a;">Factura verificable AEAT / VERI*FACTU (RD 1007/2023) · Compatible Factura Electrónica B2B (RD 238/2026)</strong><br>' +
                 '<strong>Huella SHA-256 del Registro:</strong> <code>' + inv.current_hash + '</code><br>' +
                 '<strong>Encadenado a Huella Anterior:</strong> <code>' + inv.prev_hash.substring(0, 36) + '...</code>' +
             '</div>' +
@@ -2910,30 +3190,260 @@ function shareCurrentInvoiceEmail() {
     window.location.href = 'mailto:' + to + '?subject=' + subj + '&body=' + body;
 }
 
+function buildFacturae322Xml(f) {
+    var dueDate = f.dueDate || addDaysToIso(f.fecha, 30);
+    var emisorIban = (f.emisor.iban || '').replace(/\s+/g, '');
+    var itemsXml = '';
+    var lines = (f.lines && f.lines.length) ? f.lines : [{ desc: 'Servicios profesionales', qty: 1, price: f.base }];
+    for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i];
+        var qty = Number(ln.qty || 1);
+        var price = Number(ln.price || 0);
+        var gross = qty * price;
+        var lineIva = gross * (Number(f.ivaPct || 0) / 100);
+        itemsXml +=
+            '        <InvoiceLine>\n' +
+            '          <ItemDescription>' + xmlEsc(ln.desc || 'Servicio') + '</ItemDescription>\n' +
+            '          <Quantity>' + qty.toFixed(2) + '</Quantity>\n' +
+            '          <UnitOfMeasure>01</UnitOfMeasure>\n' +
+            '          <UnitPriceWithoutTax>' + price.toFixed(6) + '</UnitPriceWithoutTax>\n' +
+            '          <TotalCost>' + gross.toFixed(6) + '</TotalCost>\n' +
+            '          <GrossAmount>' + gross.toFixed(6) + '</GrossAmount>\n' +
+            '          <TaxesOutputs>\n' +
+            '            <Tax>\n' +
+            '              <TaxTypeCode>01</TaxTypeCode>\n' +
+            '              <TaxRate>' + Number(f.ivaPct || 0).toFixed(2) + '</TaxRate>\n' +
+            '              <TaxableBase><TotalAmount>' + gross.toFixed(2) + '</TotalAmount></TaxableBase>\n' +
+            '              <TaxAmount><TotalAmount>' + lineIva.toFixed(2) + '</TotalAmount></TaxAmount>\n' +
+            '            </Tax>\n' +
+            '          </TaxesOutputs>\n' +
+            '        </InvoiceLine>\n';
+    }
+
+    var withheldXml = '';
+    if (Number(f.irpf || 0) > 0) {
+        withheldXml =
+            '      <TaxesWithheld>\n' +
+            '        <Tax>\n' +
+            '          <TaxTypeCode>04</TaxTypeCode>\n' +
+            '          <TaxRate>' + Number(f.irpfPct || 0).toFixed(2) + '</TaxRate>\n' +
+            '          <TaxableBase><TotalAmount>' + Number(f.base || 0).toFixed(2) + '</TotalAmount></TaxableBase>\n' +
+            '          <TaxAmount><TotalAmount>' + Number(f.irpf || 0).toFixed(2) + '</TotalAmount></TaxAmount>\n' +
+            '        </Tax>\n' +
+            '      </TaxesWithheld>\n';
+    }
+
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<fe:Facturae xmlns:fe="http://www.facturae.gob.es/formato/Versiones/Facturaev3_2_2.xml">\n' +
+        '  <FileHeader>\n' +
+        '    <SchemaVersion>3.2.2</SchemaVersion>\n' +
+        '    <Modality>I</Modality>\n' +
+        '    <InvoiceIssuerType>EM</InvoiceIssuerType>\n' +
+        '    <Batch>\n' +
+        '      <BatchIdentifier>' + xmlEsc((f.emisor.nif || '') + '-' + (f.numero || '')) + '</BatchIdentifier>\n' +
+        '      <InvoicesCount>1</InvoicesCount>\n' +
+        '      <TotalInvoicesAmount><TotalAmount>' + Number(f.total || 0).toFixed(2) + '</TotalAmount></TotalInvoicesAmount>\n' +
+        '      <TotalOutstandingAmount><TotalAmount>' + Number(f.total || 0).toFixed(2) + '</TotalAmount></TotalOutstandingAmount>\n' +
+        '      <TotalExecutableAmount><TotalAmount>' + Number(f.total || 0).toFixed(2) + '</TotalAmount></TotalExecutableAmount>\n' +
+        '      <InvoiceCurrencyCode>EUR</InvoiceCurrencyCode>\n' +
+        '    </Batch>\n' +
+        '  </FileHeader>\n' +
+        '  <Parties>\n' +
+        '    <SellerParty>\n' +
+        '      <TaxIdentification>\n' +
+        '        <PersonTypeCode>J</PersonTypeCode>\n' +
+        '        <ResidenceTypeCode>R</ResidenceTypeCode>\n' +
+        '        <TaxIdentificationNumber>' + xmlEsc(f.emisor.nif || '') + '</TaxIdentificationNumber>\n' +
+        '      </TaxIdentification>\n' +
+        '      <LegalEntity>\n' +
+        '        <CorporateName>' + xmlEsc(f.emisor.name || '') + '</CorporateName>\n' +
+        '        <AddressInSpain>\n' +
+        '          <Address>' + xmlEsc(f.emisor.address || '') + '</Address>\n' +
+        '          <PostCode>28001</PostCode>\n' +
+        '          <Town>' + xmlEsc(f.emisor.city || 'Espana') + '</Town>\n' +
+        '          <Province>' + xmlEsc(f.emisor.city || 'Espana') + '</Province>\n' +
+        '          <CountryCode>ESP</CountryCode>\n' +
+        '        </AddressInSpain>\n' +
+        '      </LegalEntity>\n' +
+        '    </SellerParty>\n' +
+        '    <BuyerParty>\n' +
+        '      <TaxIdentification>\n' +
+        '        <PersonTypeCode>J</PersonTypeCode>\n' +
+        '        <ResidenceTypeCode>R</ResidenceTypeCode>\n' +
+        '        <TaxIdentificationNumber>' + xmlEsc(f.cliente.nif || '') + '</TaxIdentificationNumber>\n' +
+        '      </TaxIdentification>\n' +
+        '      <LegalEntity>\n' +
+        '        <CorporateName>' + xmlEsc(f.cliente.name || '') + '</CorporateName>\n' +
+        '        <AddressInSpain>\n' +
+        '          <Address>' + xmlEsc(f.cliente.address || 'Espana') + '</Address>\n' +
+        '          <PostCode>28001</PostCode>\n' +
+        '          <Town>Espana</Town>\n' +
+        '          <Province>Espana</Province>\n' +
+        '          <CountryCode>ESP</CountryCode>\n' +
+        '        </AddressInSpain>\n' +
+        '      </LegalEntity>\n' +
+        '    </BuyerParty>\n' +
+        '  </Parties>\n' +
+        '  <Invoices>\n' +
+        '    <Invoice>\n' +
+        '      <InvoiceHeader>\n' +
+        '        <InvoiceNumber>' + xmlEsc(f.numero || '') + '</InvoiceNumber>\n' +
+        '        <InvoiceSeriesCode>' + xmlEsc(f.serie || '') + '</InvoiceSeriesCode>\n' +
+        '        <InvoiceDocumentType>FC</InvoiceDocumentType>\n' +
+        '        <InvoiceClass>' + (f.type === 'R1' ? 'OR' : 'OO') + '</InvoiceClass>\n' +
+        '      </InvoiceHeader>\n' +
+        '      <InvoiceIssueData>\n' +
+        '        <IssueDate>' + xmlEsc(f.fecha || '') + '</IssueDate>\n' +
+        '        <InvoiceCurrencyCode>EUR</InvoiceCurrencyCode>\n' +
+        '        <TaxCurrencyCode>EUR</TaxCurrencyCode>\n' +
+        '        <LanguageName>es</LanguageName>\n' +
+        '      </InvoiceIssueData>\n' +
+        '      <TaxesOutputs>\n' +
+        '        <Tax>\n' +
+        '          <TaxTypeCode>01</TaxTypeCode>\n' +
+        '          <TaxRate>' + Number(f.ivaPct || 0).toFixed(2) + '</TaxRate>\n' +
+        '          <TaxableBase><TotalAmount>' + Number(f.base || 0).toFixed(2) + '</TotalAmount></TaxableBase>\n' +
+        '          <TaxAmount><TotalAmount>' + Number(f.iva || 0).toFixed(2) + '</TotalAmount></TaxAmount>\n' +
+        '        </Tax>\n' +
+        '      </TaxesOutputs>\n' +
+        withheldXml +
+        '      <InvoiceTotals>\n' +
+        '        <TotalGrossAmount>' + Number(f.base || 0).toFixed(2) + '</TotalGrossAmount>\n' +
+        '        <TotalGrossAmountBeforeTaxes>' + Number(f.base || 0).toFixed(2) + '</TotalGrossAmountBeforeTaxes>\n' +
+        '        <TotalTaxOutputs>' + Number(f.iva || 0).toFixed(2) + '</TotalTaxOutputs>\n' +
+        '        <TotalTaxesWithheld>' + Number(f.irpf || 0).toFixed(2) + '</TotalTaxesWithheld>\n' +
+        '        <InvoiceTotal>' + Number(f.total || 0).toFixed(2) + '</InvoiceTotal>\n' +
+        '        <TotalOutstandingAmount>' + Number(f.total || 0).toFixed(2) + '</TotalOutstandingAmount>\n' +
+        '        <TotalExecutableAmount>' + Number(f.total || 0).toFixed(2) + '</TotalExecutableAmount>\n' +
+        '      </InvoiceTotals>\n' +
+        '      <Items>\n' +
+        itemsXml +
+        '      </Items>\n' +
+        '      <PaymentDetails>\n' +
+        '        <Installment>\n' +
+        '          <InstallmentDueDate>' + xmlEsc(dueDate) + '</InstallmentDueDate>\n' +
+        '          <InstallmentAmount>' + Number(f.total || 0).toFixed(2) + '</InstallmentAmount>\n' +
+        '          <PaymentMeans>04</PaymentMeans>\n' +
+        (emisorIban ? '          <AccountToBeCredited><IBAN>' + xmlEsc(emisorIban) + '</IBAN></AccountToBeCredited>\n' : '') +
+        '        </Installment>\n' +
+        '      </PaymentDetails>\n' +
+        '    </Invoice>\n' +
+        '  </Invoices>\n' +
+        '</fe:Facturae>';
+}
+
+function buildUbl21Xml(f) {
+    var dueDate = f.dueDate || addDaysToIso(f.fecha, 30);
+    var emisorIban = (f.emisor.iban || '').replace(/\s+/g, '');
+    var typeCode = f.type === 'R1' ? '381' : '380';
+    var taxCatId = Number(f.ivaPct || 0) > 0 ? 'S' : 'E';
+    var lines = (f.lines && f.lines.length) ? f.lines : [{ desc: 'Servicios profesionales', qty: 1, price: f.base }];
+    var linesXml = '';
+    for (var i = 0; i < lines.length; i++) {
+        var ln = lines[i];
+        var qty = Number(ln.qty || 1);
+        var price = Number(ln.price || 0);
+        var ext = qty * price;
+        linesXml +=
+            '  <cac:InvoiceLine>\n' +
+            '    <cbc:ID>' + (i + 1) + '</cbc:ID>\n' +
+            '    <cbc:InvoicedQuantity unitCode="C62">' + qty.toFixed(2) + '</cbc:InvoicedQuantity>\n' +
+            '    <cbc:LineExtensionAmount currencyID="EUR">' + ext.toFixed(2) + '</cbc:LineExtensionAmount>\n' +
+            '    <cac:Item>\n' +
+            '      <cbc:Name>' + xmlEsc(ln.desc || 'Servicio') + '</cbc:Name>\n' +
+            '      <cac:ClassifiedTaxCategory>\n' +
+            '        <cbc:ID>' + taxCatId + '</cbc:ID>\n' +
+            '        <cbc:Percent>' + Number(f.ivaPct || 0).toFixed(2) + '</cbc:Percent>\n' +
+            '        <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n' +
+            '      </cac:ClassifiedTaxCategory>\n' +
+            '    </cac:Item>\n' +
+            '    <cac:Price><cbc:PriceAmount currencyID="EUR">' + price.toFixed(2) + '</cbc:PriceAmount></cac:Price>\n' +
+            '  </cac:InvoiceLine>\n';
+    }
+
+    var irpfUbl = '';
+    if (Number(f.irpf || 0) > 0) {
+        irpfUbl =
+            '  <cac:WithholdingTaxTotal>\n' +
+            '    <cbc:TaxAmount currencyID="EUR">' + Number(f.irpf || 0).toFixed(2) + '</cbc:TaxAmount>\n' +
+            '    <cac:TaxSubtotal>\n' +
+            '      <cbc:TaxableAmount currencyID="EUR">' + Number(f.base || 0).toFixed(2) + '</cbc:TaxableAmount>\n' +
+            '      <cbc:TaxAmount currencyID="EUR">' + Number(f.irpf || 0).toFixed(2) + '</cbc:TaxAmount>\n' +
+            '      <cac:TaxCategory><cbc:ID>IRPF</cbc:ID><cbc:Percent>' + Number(f.irpfPct || 0).toFixed(2) + '</cbc:Percent><cac:TaxScheme><cbc:ID>IRPF</cbc:ID></cac:TaxScheme></cac:TaxCategory>\n' +
+            '    </cac:TaxSubtotal>\n' +
+            '  </cac:WithholdingTaxTotal>\n';
+    }
+
+    var taxInc = Number(f.base || 0) + Number(f.iva || 0);
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"\n' +
+        '         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"\n' +
+        '         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">\n' +
+        '  <cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID>\n' +
+        '  <cbc:ID>' + xmlEsc(f.numero || '') + '</cbc:ID>\n' +
+        '  <cbc:IssueDate>' + xmlEsc(f.fecha || '') + '</cbc:IssueDate>\n' +
+        '  <cbc:DueDate>' + xmlEsc(dueDate) + '</cbc:DueDate>\n' +
+        '  <cbc:InvoiceTypeCode>' + typeCode + '</cbc:InvoiceTypeCode>\n' +
+        '  <cbc:Note>VERIFACTU SHA-256: ' + xmlEsc(f.current_hash || '') + '</cbc:Note>\n' +
+        '  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>\n' +
+        '  <cac:AccountingSupplierParty>\n' +
+        '    <cac:Party>\n' +
+        '      <cac:PartyName><cbc:Name>' + xmlEsc(f.emisor.name || '') + '</cbc:Name></cac:PartyName>\n' +
+        '      <cac:PostalAddress><cbc:StreetName>' + xmlEsc(f.emisor.address || '') + '</cbc:StreetName><cbc:CityName>' + xmlEsc(f.emisor.city || 'Espana') + '</cbc:CityName><cac:Country><cbc:IdentificationCode>ES</cbc:IdentificationCode></cac:Country></cac:PostalAddress>\n' +
+        '      <cac:PartyTaxScheme><cbc:CompanyID>' + xmlEsc(f.emisor.nif || '') + '</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>\n' +
+        '      <cac:PartyLegalEntity><cbc:RegistrationName>' + xmlEsc(f.emisor.name || '') + '</cbc:RegistrationName></cac:PartyLegalEntity>\n' +
+        '    </cac:Party>\n' +
+        '  </cac:AccountingSupplierParty>\n' +
+        '  <cac:AccountingCustomerParty>\n' +
+        '    <cac:Party>\n' +
+        '      <cac:PartyName><cbc:Name>' + xmlEsc(f.cliente.name || '') + '</cbc:Name></cac:PartyName>\n' +
+        '      <cac:PostalAddress><cbc:StreetName>' + xmlEsc(f.cliente.address || 'Espana') + '</cbc:StreetName><cac:Country><cbc:IdentificationCode>ES</cbc:IdentificationCode></cac:Country></cac:PostalAddress>\n' +
+        '      <cac:PartyTaxScheme><cbc:CompanyID>' + xmlEsc(f.cliente.nif || '') + '</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>\n' +
+        '      <cac:PartyLegalEntity><cbc:RegistrationName>' + xmlEsc(f.cliente.name || '') + '</cbc:RegistrationName></cac:PartyLegalEntity>\n' +
+        '    </cac:Party>\n' +
+        '  </cac:AccountingCustomerParty>\n' +
+        '  <cac:PaymentMeans>\n' +
+        '    <cbc:PaymentMeansCode>30</cbc:PaymentMeansCode>\n' +
+        (emisorIban ? '    <cac:PayeeFinancialAccount><cbc:ID>' + xmlEsc(emisorIban) + '</cbc:ID></cac:PayeeFinancialAccount>\n' : '') +
+        '  </cac:PaymentMeans>\n' +
+        '  <cac:TaxTotal>\n' +
+        '    <cbc:TaxAmount currencyID="EUR">' + Number(f.iva || 0).toFixed(2) + '</cbc:TaxAmount>\n' +
+        '    <cac:TaxSubtotal>\n' +
+        '      <cbc:TaxableAmount currencyID="EUR">' + Number(f.base || 0).toFixed(2) + '</cbc:TaxableAmount>\n' +
+        '      <cbc:TaxAmount currencyID="EUR">' + Number(f.iva || 0).toFixed(2) + '</cbc:TaxAmount>\n' +
+        '      <cac:TaxCategory><cbc:ID>' + taxCatId + '</cbc:ID><cbc:Percent>' + Number(f.ivaPct || 0).toFixed(2) + '</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory>\n' +
+        '    </cac:TaxSubtotal>\n' +
+        '  </cac:TaxTotal>\n' +
+        irpfUbl +
+        '  <cac:LegalMonetaryTotal>\n' +
+        '    <cbc:LineExtensionAmount currencyID="EUR">' + Number(f.base || 0).toFixed(2) + '</cbc:LineExtensionAmount>\n' +
+        '    <cbc:TaxExclusiveAmount currencyID="EUR">' + Number(f.base || 0).toFixed(2) + '</cbc:TaxExclusiveAmount>\n' +
+        '    <cbc:TaxInclusiveAmount currencyID="EUR">' + taxInc.toFixed(2) + '</cbc:TaxInclusiveAmount>\n' +
+        '    <cbc:PayableAmount currencyID="EUR">' + Number(f.total || 0).toFixed(2) + '</cbc:PayableAmount>\n' +
+        '  </cac:LegalMonetaryTotal>\n' +
+        linesXml +
+        '</Invoice>';
+}
+
 function downloadCurrentInvoiceXML() {
     if (!CURRENT_MODAL_INV) return;
     var f = CURRENT_MODAL_INV;
-    var xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-        '<fe:Facturae xmlns:fe="http://www.facturae.gob.es/formato/Versiones/Facturaev3_2_2.xml">\n' +
-        '  <FileHeader><SchemaVersion>3.2.2</SchemaVersion><Modality>I</Modality><InvoiceIssuerType>EM</InvoiceIssuerType></FileHeader>\n' +
-        '  <Parties>\n' +
-        '    <SellerParty><TaxIdentification><TaxIdentificationNumber>' + f.emisor.nif + '</TaxIdentificationNumber></TaxIdentification></SellerParty>\n' +
-        '    <BuyerParty><TaxIdentification><TaxIdentificationNumber>' + f.cliente.nif + '</TaxIdentificationNumber></TaxIdentification></BuyerParty>\n' +
-        '  </Parties>\n' +
-        '  <Invoices><Invoice>\n' +
-        '    <InvoiceHeader><InvoiceNumber>' + f.numero + '</InvoiceNumber><InvoiceSeriesCode>' + f.serie + '</InvoiceSeriesCode></InvoiceHeader>\n' +
-        '    <InvoiceTotals>\n' +
-        '      <TotalGrossAmountBeforeTaxes>' + f.base.toFixed(2) + '</TotalGrossAmountBeforeTaxes>\n' +
-        '      <TotalTaxOutputs>' + f.iva.toFixed(2) + '</TotalTaxOutputs>\n' +
-        '      <TotalTaxesWithheld>' + f.irpf.toFixed(2) + '</TotalTaxesWithheld>\n' +
-        '      <InvoiceTotal>' + f.total.toFixed(2) + '</InvoiceTotal>\n' +
-        '    </InvoiceTotals>\n' +
-        '  </Invoice></Invoices>\n' +
-        '</fe:Facturae>';
+    var xml = buildFacturae322Xml(f);
     var blob = new Blob([xml], { type: 'application/xml;charset=utf-8;' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'FacturaE_3_2_2_' + f.numero + '.xml';
+    a.download = 'Facturae_3_2_2_' + f.numero + '.xml';
+    a.click();
+}
+
+function downloadCurrentInvoiceUBL() {
+    if (!CURRENT_MODAL_INV) return;
+    var f = CURRENT_MODAL_INV;
+    var xml = buildUbl21Xml(f);
+    var blob = new Blob([xml], { type: 'application/xml;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'UBL_2_1_EN16931_' + f.numero + '.xml';
     a.click();
 }
 
@@ -3014,12 +3524,13 @@ function exportGestoriaPackExcel() {
     var mod130Ingresar = Math.max(0, mod130Cuota20 - vIrpf);
     var hoy = new Date().toISOString().split('T')[0];
 
-    // Pestaña 1: Facturas Emitidas
+    // Pestaña 1: Facturas Emitidas (VeriFactu + Crea y Crece)
     var sheet1Rows = '';
     for (var k = 0; k < invs.length; k++) {
         var f = invs[k];
         sheet1Rows += '<Row>' +
             '<Cell><Data ss:Type="String">' + xmlEsc(f.fecha) + '</Data></Cell>' +
+            '<Cell><Data ss:Type="String">' + xmlEsc(f.dueDate || addDaysToIso(f.fecha, 30)) + '</Data></Cell>' +
             '<Cell><Data ss:Type="String">' + xmlEsc(f.numero) + '</Data></Cell>' +
             '<Cell><Data ss:Type="String">' + xmlEsc(f.type) + '</Data></Cell>' +
             '<Cell><Data ss:Type="String">' + xmlEsc(f.cliente.nif || '') + '</Data></Cell>' +
@@ -3030,23 +3541,30 @@ function exportGestoriaPackExcel() {
             '<Cell><Data ss:Type="Number">' + Number(f.irpfPct || 0) + '</Data></Cell>' +
             '<Cell><Data ss:Type="Number">' + Number(f.irpf || 0).toFixed(2) + '</Data></Cell>' +
             '<Cell><Data ss:Type="Number">' + Number(f.total || 0).toFixed(2) + '</Data></Cell>' +
+            '<Cell><Data ss:Type="String">' + xmlEsc(f.b2b_status || 'PENDIENTE') + '</Data></Cell>' +
+            '<Cell><Data ss:Type="String">' + xmlEsc(f.paidDate || '') + '</Data></Cell>' +
             '<Cell><Data ss:Type="String">' + xmlEsc(f.aeat_csv || '') + '</Data></Cell>' +
             '<Cell><Data ss:Type="String">' + xmlEsc(f.current_hash || '') + '</Data></Cell>' +
         '</Row>';
     }
 
-    // Pestaña 2: Gastos y Facturas Recibidas
+    // Pestaña 2: Gastos y Facturas Electrónicas Recibidas
     var sheet2Rows = '';
     for (var m = 0; m < exps.length; m++) {
         var ex = exps[m];
         sheet2Rows += '<Row>' +
             '<Cell><Data ss:Type="String">' + xmlEsc(ex.fecha) + '</Data></Cell>' +
+            '<Cell><Data ss:Type="String">' + xmlEsc(ex.dueDate || addDaysToIso(ex.fecha, 30)) + '</Data></Cell>' +
+            '<Cell><Data ss:Type="String">' + xmlEsc(ex.supplierNif || '') + '</Data></Cell>' +
             '<Cell><Data ss:Type="String">' + xmlEsc(ex.vendor || '') + '</Data></Cell>' +
+            '<Cell><Data ss:Type="String">' + xmlEsc(ex.sourceFormat || 'PDF / Ticket') + '</Data></Cell>' +
             '<Cell><Data ss:Type="String">' + xmlEsc(ex.file || '') + '</Data></Cell>' +
             '<Cell><Data ss:Type="Number">' + Number(ex.base || 0).toFixed(2) + '</Data></Cell>' +
             '<Cell><Data ss:Type="Number">' + Number(ex.ivaPct || 0) + '</Data></Cell>' +
             '<Cell><Data ss:Type="Number">' + Number(ex.iva || 0).toFixed(2) + '</Data></Cell>' +
             '<Cell><Data ss:Type="Number">' + Number(ex.total || 0).toFixed(2) + '</Data></Cell>' +
+            '<Cell><Data ss:Type="String">' + xmlEsc(ex.b2b_status || 'RECIBIDA') + '</Data></Cell>' +
+            '<Cell><Data ss:Type="String">' + xmlEsc(ex.paidDate || '') + '</Data></Cell>' +
         '</Row>';
     }
 
@@ -3088,6 +3606,7 @@ function exportGestoriaPackExcel() {
         '<Worksheet ss:Name="1. Facturas Emitidas"><Table>' +
             '<Row ss:StyleID="Header">' +
                 '<Cell><Data ss:Type="String">Fecha</Data></Cell>' +
+                '<Cell><Data ss:Type="String">Vencimiento</Data></Cell>' +
                 '<Cell><Data ss:Type="String">Numero</Data></Cell>' +
                 '<Cell><Data ss:Type="String">Tipo</Data></Cell>' +
                 '<Cell><Data ss:Type="String">NIF Cliente</Data></Cell>' +
@@ -3098,6 +3617,8 @@ function exportGestoriaPackExcel() {
                 '<Cell><Data ss:Type="String">% IRPF</Data></Cell>' +
                 '<Cell><Data ss:Type="String">Cuota IRPF (EUR)</Data></Cell>' +
                 '<Cell><Data ss:Type="String">Total (EUR)</Data></Cell>' +
+                '<Cell><Data ss:Type="String">Estado B2B</Data></Cell>' +
+                '<Cell><Data ss:Type="String">Fecha Cobro</Data></Cell>' +
                 '<Cell><Data ss:Type="String">CSV AEAT</Data></Cell>' +
                 '<Cell><Data ss:Type="String">Huella SHA-256</Data></Cell>' +
             '</Row>' +
@@ -3106,12 +3627,17 @@ function exportGestoriaPackExcel() {
         '<Worksheet ss:Name="2. Gastos Recibidos"><Table>' +
             '<Row ss:StyleID="Header">' +
                 '<Cell><Data ss:Type="String">Fecha</Data></Cell>' +
+                '<Cell><Data ss:Type="String">Vencimiento</Data></Cell>' +
+                '<Cell><Data ss:Type="String">NIF Proveedor</Data></Cell>' +
                 '<Cell><Data ss:Type="String">Proveedor</Data></Cell>' +
+                '<Cell><Data ss:Type="String">Formato</Data></Cell>' +
                 '<Cell><Data ss:Type="String">Justificante</Data></Cell>' +
                 '<Cell><Data ss:Type="String">Base (EUR)</Data></Cell>' +
                 '<Cell><Data ss:Type="String">% IVA</Data></Cell>' +
                 '<Cell><Data ss:Type="String">IVA Soportado (EUR)</Data></Cell>' +
                 '<Cell><Data ss:Type="String">Total (EUR)</Data></Cell>' +
+                '<Cell><Data ss:Type="String">Estado Pago B2B</Data></Cell>' +
+                '<Cell><Data ss:Type="String">Fecha Pago</Data></Cell>' +
             '</Row>' +
             sheet2Rows +
         '</Table></Worksheet>\n' +
@@ -3517,7 +4043,10 @@ async function loadAffiliateConversionsFromSupabase() {
 }
 
 // Inicialización
-document.getElementById('fDate').value = new Date().toISOString().split('T')[0];
+var _todayInit = new Date().toISOString().split('T')[0];
+document.getElementById('fDate').value = _todayInit;
+if (document.getElementById('fDueDate')) document.getElementById('fDueDate').value = addDaysToIso(_todayInit, 30);
+if (document.getElementById('expDueDate')) document.getElementById('expDueDate').value = addDaysToIso(_todayInit, 30);
 refreshTrialSessionBanner();
 refreshPlanUI();
 refreshAeatStatusUI();
